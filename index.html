@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Retail Media Benchmarks 2024</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #1a222d;
+      --border: #2d3a4a;
+      --text: #e8eaed;
+      --muted: #9aa0a6;
+      --meli: #ffe600;
+      --amazon: #ff9900;
+      --instacart: #43b02a;
+      --doordash: #eb1700;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 2rem 1.5rem 3rem;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.35rem;
+    }
+    .meta { font-size: 0.875rem; color: var(--muted); }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 1rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 500; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    tr:last-child td { border-bottom: none; }
+    .company-cell { font-weight: 600; display: flex; align-items: center; gap: 0.5rem; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .chart-block { margin-bottom: 1.25rem; }
+    .chart-block:last-child { margin-bottom: 0; }
+    .chart-title { font-size: 0.8125rem; color: var(--muted); margin-bottom: 0.75rem; }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 120px 1fr 52px;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-label { font-size: 0.8125rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar-track {
+      height: 22px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      min-width: 2px;
+      transition: width 0.5s ease;
+    }
+    .bar-val { font-size: 0.8125rem; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+    footer {
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.55;
+      max-width: 720px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Retail Media Benchmarks 2024</h1>
+      <p class="meta">Fechas de fuentes: reportes y earnings Q3–Q4 2024 y anual 2024 (según cada compañía)</p>
+    </header>
+
+    <section>
+      <h2>Tabla comparativa</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Empresa</th>
+            <th class="num">Ads / GMV</th>
+            <th class="num" title="Puntos porcentuales que faltan para igualar Ads/GMV de Amazon">Falta vs Amazon (Ads/GMV)</th>
+            <th class="num">Take rate</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Visualización</h2>
+      <div class="chart-block">
+        <div class="chart-title">Ads / GMV (%)</div>
+        <div id="chart-ads"></div>
+      </div>
+      <div class="chart-block">
+        <div class="chart-title">Take rate (%)</div>
+        <div id="chart-take"></div>
+      </div>
+    </section>
+
+    <footer>
+      Fuentes: MELI Q4 2024 Earnings, Amazon Annual Report 2024, Instacart Q3 2024 Earnings, DoorDash Q4 2024 Earnings
+    </footer>
+  </div>
+
+  <script>
+    const companies = [
+      { name: "Mercado Libre", adsGmv: 2.1, takeRate: 17.5, color: "var(--meli)" },
+      { name: "Amazon", adsGmv: 7.5, takeRate: 8.5, color: "var(--amazon)" },
+      { name: "Instacart", adsGmv: 3.0, takeRate: 10.0, color: "var(--instacart)" },
+      { name: "DoorDash", adsGmv: 1.5, takeRate: 13.5, color: "var(--doordash)" },
+    ];
+
+    function pct(n) {
+      return n.toFixed(n % 1 === 0 ? 0 : 1) + "%";
+    }
+
+    const amazonAdsGmvBenchmark = companies.find((c) => c.name === "Amazon").adsGmv;
+
+    const tbody = document.getElementById("table-body");
+    companies.forEach((c) => {
+      const gapToAmazon = Math.max(0, amazonAdsGmvBenchmark - c.adsGmv);
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>
+          <span class="company-cell">
+            <span class="dot" style="background:${c.color}"></span>
+            ${c.name}
+          </span>
+        </td>
+        <td class="num">${pct(c.adsGmv)}</td>
+        <td class="num">${pct(gapToAmazon)}</td>
+        <td class="num">${pct(c.takeRate)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    function renderBars(containerId, field, maxOverride) {
+      const max = maxOverride ?? Math.max(...companies.map((c) => c[field]), 0.001);
+      const el = document.getElementById(containerId);
+      companies.forEach((c) => {
+        const pctW = (c[field] / max) * 100;
+        const row = document.createElement("div");
+        row.className = "bar-row";
+        row.innerHTML = `
+          <div class="bar-label">${c.name}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:0%;background:${c.color}"></div></div>
+          <div class="bar-val">${pct(c[field])}</div>
+        `;
+        el.appendChild(row);
+        requestAnimationFrame(() => {
+          row.querySelector(".bar-fill").style.width = pctW + "%";
+        });
+      });
+    }
+
+    renderBars("chart-ads", "adsGmv");
+    renderBars("chart-take", "takeRate");
+  </script>
+</body>
+</html>
